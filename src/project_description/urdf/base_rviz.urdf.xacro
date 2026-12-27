@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot name = "project_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- d435i 공식 모델 불러오기 -->
+    <xacro:include
+    filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro"/>
+    
+    <!-- 로봇 부품 크기 -->
+    <xacro:property name = "body_length" value="0.50"/>
+    <xacro:property name = "body_width" value="0.40"/>
+    <xacro:property name = "body_height" value="0.15"/>
+    <xacro:property name = "wheel_radius" value="0.07"/>
+    <xacro:property name = "wheel_width" value="0.04"/>
+    <xacro:property name = "caster_radius" value = "0.05"/>
+
+    <!-- 로봇 몸통 xyz 값 위치 상수 -->
+    <xacro:property name = "base_link_height" value = "0.175"/>
+
+    <!-- 로봇 바퀴 위치 상수 -->
+    <xacro:property name = "wheel_axle_x" value = "0.083"/>
+    <xacro:property name = "wheel_axle_y" value = "0.25"/>
+    <xacro:property name="wheel_axle_z"  value="${wheel_radius - base_link_height}"/>
+
+    <!-- 로봇 캐스터(보조바퀴) 위치 상수 -->
+    <xacro:property name = "caster_axle_x" value = "0.15"/>
+    <xacro:property name="caster_axle_z" value="${caster_radius - base_link_height}"/>
+
+    <!-- 파지 받침 부품 크기 -->
+    <xacro:property name = "hand_base_body_length" value = "0.20"/>
+    <xacro:property name = "hand_base_body_width" value = "0.15"/>
+    <xacro:property name = "hand_base_body_height" value = "0.05"/>
+    <xacro:property name = "hand_base_cylinder_wid" value = "0.10"/>
+    <!-- 파지 실린더 크기 -->
+    <xacro:property name = "hand_cylinder_rad" value = "0.03"/>
+    <xacro:property name="hand_2nd_cylinder_wid" value="0.25"/>
+    <xacro:property name="hand_3rd_cylinder_wid" value="0.20"/>
+    <!-- 파지 Hand 크기 -->
+    <xacro:property name="hand_length" value="0.10"/>
+    <xacro:property name="hand_width" value="0.06"/>
+    <xacro:property name="hand_height" value="0.04"/>
+
+    <!-- 파지 구동체 크기 -->
+    <xacro:property name="hand_motor_rad" value="0.04"/>
+    <xacro:property name="hand_motor_wid" value="0.08"/>
+
+    <!-- 파지 부품 위치 상수 -->
+    <xacro:property name = "hand_base_axle_x" value = "0.12"/>
+    <xacro:property name = "hand_base_axle_z" value = "${hand_base_body_height/2 + body_height/2}"/>
+    <xacro:property name = "hand_base_cylinder_axle_z" value = "${hand_base_body_height/2 + hand_base_cylinder_wid/2}"/>
+
+    <!-- 카메라 장착 위치 상수 -->
+    <xacro:property name = "camera_axle_x" value="${body_length/2 - 0.05}"/>
+    <xacro:property name = "camera_axle_y" value="0"/>
+    <xacro:property name = "camera_axle_z" value="${body_height/2}"/>
+
+
+    <!-- 추가할 사항: base_link와 wheel을 연결하는 조인트 만들기 -->
+    <!-- 추가할 사항: d345i 센서 붙이기 -->
+
+    <link name = "base_footprint"/>
+    <!-- 로봇 몸체 -->
+    <link name = "base_link">
+        <visual>
+            <geometry>
+                <box size = "${body_length} ${body_width} ${body_height}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <joint name = "base_footprint_to_base_link" type = "fixed">
+        <parent link = "base_footprint"/>
+        <child link = "base_link"/>
+        <origin xyz = "0 0 ${base_link_height}" rpy = "0 0 0"/>
+    </joint>
+
+    <!-- 로봇 왼쪽 바퀴 -->
+    <link name = "left_wheel_link">
+        <visual>
+            <origin rpy = "${pi/2} 0 0"/>
+            <geometry>
+                <cylinder radius = "${wheel_radius}" length = "${wheel_width}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <joint name = "left_while_joint" type = "continuous">
+        <parent link = "base_link"/>
+        <child link = "left_wheel_link"/>
+        <origin xyz = "${wheel_axle_x} ${wheel_axle_y} ${wheel_axle_z}"/>
+        <axis xyz ="0 1 0"/>
+    </joint>
+
+    <!-- 로봇 오른쪽 바퀴 -->
+    <link name = "right_wheel_link">
+        <visual>
+            <origin rpy = "${pi/2} 0 0"/>
+            <geometry>
+                <cylinder radius = "${wheel_radius}" length = "${wheel_width}"/>
+            </geometry>
+        </visual>
+    </link>
+    
+    <joint name = "right_while_joint" type = "continuous">
+        <parent link = "base_link"/>
+        <child link = "right_wheel_link"/>
+        <origin xyz = "${wheel_axle_x} ${-wheel_axle_y} ${wheel_axle_z}"/>
+        <axis xyz ="0 1 0"/>
+    </joint>
+
+    <!-- 로봇 보조바퀴(캐스터) -->
+    <link name = "rear_caster_link">
+        <visual>
+            <geometry>
+                <sphere radius = "${caster_radius}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <joint name = "rear_caster_joint" type = "continuous">
+        <parent link = "base_link"/>
+        <child link = "rear_caster_link"/>
+        <origin xyz = "${-caster_axle_x} 0 ${caster_axle_z}"/>
+    </joint>
+
+    <!-- 파지 base_link -->
+    <link name = "hand_base_link">
+        <visual>
+            <geometry>
+                <box size = "${hand_base_body_length} ${hand_base_body_width} ${hand_base_body_height}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <joint name = "hand_base_body_joint" type = "fixed">
+        <parent link = "base_link"/>
+        <child link = "hand_base_link"/>
+        <origin xyz = "${-hand_base_axle_x} 0 ${hand_base_axle_z}"/>
+    </joint>
+    
+    <!-- 파지 base_cylinder -->
+    <link name = "hand_base_cylinder">
+        <visual>
+            <geometry>
+                <cylinder radius = "${hand_cylinder_rad}" length = "${hand_base_cylinder_wid}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <joint name = "hand_base_cylinder_joint" type = 'revolute'>
+        <parent link = "hand_base_link"/>
+        <child link = "hand_base_cylinder"/>
+        <origin xyz = "0 0 ${hand_base_cylinder_axle_z}"/>
+        <axis xyz = "0 0 1"/>
+        <!-- limit는 고려 필요. revolution은 limit 필수 -->
+        <limit lower = "${-pi}" upper = "${pi}" effort = "10.0" velocity = "1.0"/>
+    </joint>
+
+    <!-- 파지 2nd 구동체 -->
+    <link name="hand_2nd_motor_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+            <geometry>
+                <cylinder
+                    radius="${hand_motor_rad}"
+                    length="${hand_motor_wid}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <!-- Base Cylinder와 2nd 구동체 연결 -->
+    <joint name="hand_2nd_motor_joint" type="revolute">
+        <parent link="hand_base_cylinder"/>
+        <child link="hand_2nd_motor_link"/>
+        <origin xyz="0 0 ${hand_base_cylinder_axle_z/2}"/>
+        <axis xyz="0 1 0"/>
+        <limit
+            lower="${-pi/2}" upper="${pi/2}" effort="10.0" velocity="1.0"/>
+    </joint>
+
+    <!-- 파지 2nd Cylinder -->
+    <link name="hand_2nd_cylinder">
+        <visual>
+            <origin rpy="0 ${pi/2} 0"/>
+            <geometry>
+                <cylinder
+                    radius="${hand_cylinder_rad}" length="${hand_2nd_cylinder_wid}"/>
+            </geometry>
+        </visual>
+
+    </link>
+
+    <!-- 2nd 구동체와 2nd Cylinder 연결 -->
+    <joint name="hand_2nd_cylinder_joint" type="fixed">
+        <parent link="hand_2nd_motor_link"/>
+        <child link="hand_2nd_cylinder"/>
+        <origin xyz="${hand_2nd_cylinder_wid/2} 0 0"/>
+    </joint>
+
+    <!-- 파지 3rd 구동체 -->
+    <link name="hand_3rd_motor_link">
+
+        <visual>
+            <origin rpy="${pi/2} 0 0"/>
+            <geometry>
+                <cylinder
+                    radius="${hand_motor_rad}"
+                    length="${hand_motor_wid}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <!-- 3nd 구동체와 2nd Cylinder 연결 -->
+    <joint name="hand_3rd_motor_joint" type="revolute">
+        <parent link="hand_2nd_cylinder"/>
+        <child link="hand_3rd_motor_link"/>
+        <origin xyz="${hand_2nd_cylinder_wid/2} 0 0"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="${-3*pi/4}" upper="${3*pi/4}" effort="10.0" velocity="1.0"/>
+    </joint>
+
+    <!-- 파지 3rd Cylinder -->
+    <link name="hand_3rd_cylinder">
+        <visual>
+            <origin rpy="0 ${pi/2} 0"/>
+            <geometry>
+                <cylinder
+                    radius="${hand_cylinder_rad}"
+                    length="${hand_3rd_cylinder_wid}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <!-- 3nd 구동체와 3nd cylinder 연결 -->
+    <joint name="hand_3rd_cylinder_joint" type="fixed">
+        <parent link="hand_3rd_motor_link"/>
+        <child link="hand_3rd_cylinder"/>
+        <origin xyz="${hand_3rd_cylinder_wid/2} 0 0"/>
+    </joint>
+
+    <!-- Hand 구동체 -->
+    <link name="hand_motor_link">
+        <visual>
+            <origin rpy="${pi/2} 0 0"/>
+            <geometry>
+                <cylinder
+                    radius="${hand_motor_rad}"
+                    length="${hand_motor_wid}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <!-- Hand 구동체와 3nd cylinder 연결 -->
+    <joint name="hand_motor_joint" type="revolute">
+        <parent link="hand_3rd_cylinder"/>
+        <child link="hand_motor_link"/>
+        <origin xyz="${hand_3rd_cylinder_wid/2} 0 0"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="${-pi/2}" upper="${pi/2}" effort="5.0" velocity="1.0"/>
+    </joint>
+
+
+    <!-- 파지 Hand -->
+    <link name="hand_link">
+
+        <visual>
+            <geometry>
+                <box size="${hand_length} ${hand_width} ${hand_height}"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <!-- Hand 구동체와 Hand 연결 -->
+    <joint name="hand_joint" type="fixed">
+        <parent link="hand_motor_link"/>
+        <child link="hand_link"/>
+        <origin xyz="${hand_length/2} 0 0"/>
+    </joint>
+
+    <!-- ===== D435i Camera ===== -->
+
+    <xacro:sensor_d435i
+        parent="base_link"
+        name="camera"
+        use_nominal_extrinsics="true"
+        use_mesh="true"
+        add_plug="false">
+
+        <origin
+            xyz="${camera_axle_x} ${camera_axle_y} ${camera_axle_z}"
+            rpy="0 0 0"/>
+    </xacro:sensor_d435i>
+</robot>

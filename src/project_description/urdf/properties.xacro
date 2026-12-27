@@ -1,0 +1,145 @@
+<robot name = "project_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    
+    <!-- 로봇 부품 크기 -->
+    <xacro:property name = "body_length" value="0.50"/>
+    <xacro:property name = "body_width" value="0.40"/>
+    <xacro:property name = "body_height" value="0.15"/>
+    <xacro:property name = "wheel_radius" value="0.07"/>
+    <xacro:property name = "wheel_width" value="0.04"/>
+    <xacro:property name = "caster_radius" value = "0.05"/>
+
+    <!-- 로봇 부품 질량 (kg) -->
+    <xacro:property name="body_mass" value="8.0"/>
+    <xacro:property name="wheel_mass" value="0.5"/>
+    <xacro:property name="caster_mass" value="0.2"/>
+
+    <!-- 로봇 몸통 xyz 값 위치 상수 -->
+    <xacro:property name = "base_link_height" value = "0.175"/>
+
+    <!-- 로봇 바퀴 위치 상수 -->
+    <xacro:property name = "wheel_axle_x" value = "0.15"/>
+    <xacro:property name = "wheel_axle_y" value = "0.25"/>
+    <xacro:property name="wheel_axle_z"  value="${wheel_radius - base_link_height}"/>
+
+    <!-- 파지 받침 부품 크기 -->
+    <xacro:property name = "hand_base_body_length" value = "0.20"/>
+    <xacro:property name = "hand_base_body_width" value = "0.15"/>
+    <xacro:property name = "hand_base_body_height" value = "0.05"/>
+    <xacro:property name = "hand_base_cylinder_wid" value = "0.10"/>
+    <!-- 파지 실린더 크기 -->
+    <xacro:property name = "hand_cylinder_rad" value = "0.03"/>
+    <xacro:property name="hand_2nd_cylinder_wid" value="0.25"/>
+    <xacro:property name="hand_3rd_cylinder_wid" value="0.20"/>
+
+    <!-- 파지 Hand 크기 -->
+    <xacro:property name="hand_length" value="0.03"/>
+    <xacro:property name="hand_width" value="0.09"/>
+    <xacro:property name="hand_height" value="0.04"/>
+
+    <!-- 파지 구동체 크기 -->
+    <xacro:property name="hand_motor_rad" value="0.04"/>
+    <xacro:property name="hand_motor_wid" value="0.08"/>
+
+    <!-- 파지 부품 위치 상수 -->
+    <xacro:property name = "hand_base_axle_x" value = "0.12"/>
+    <xacro:property name = "hand_base_axle_z" value = "${hand_base_body_height/2 + body_height/2}"/>
+    <xacro:property name = "hand_base_cylinder_axle_z" value = "${hand_base_body_height/2 + hand_base_cylinder_wid/2}"/>
+
+    <!-- 로봇팔 부품 질량 (kg) -->
+    <xacro:property name="hand_base_mass" value="0.8"/>
+    <xacro:property name="hand_base_cylinder_mass" value="0.3"/>
+    <xacro:property name="hand_2nd_cylinder_mass" value="0.5"/>
+    <xacro:property name="hand_3rd_cylinder_mass" value="0.4"/>
+    <xacro:property name="hand_motor_mass" value="0.4"/>
+    <xacro:property name="hand_mass" value="0.2"/>
+
+    <!-- 손가락 파지 패드 -->
+    <xacro:property name="finger_length" value="0.022"/>
+    <xacro:property name="finger_width" value="0.008"/>
+    <xacro:property name="finger_height" value="0.04"/>
+
+    <!-- 금속 슬라이더 -->
+    <xacro:property name="finger_mount_height" value="0.012"/>
+
+    <!-- 이동 거리 및 질량 -->
+    <xacro:property name="finger_move_length" value="0.03"/>
+    <xacro:property name="finger_mass" value="0.05"/>
+
+    <!-- 카메라 장착 위치 상수 -->
+    <xacro:property name = "camera_axle_x" value="${body_length/2 - 0.05}"/>
+    <xacro:property name = "camera_axle_y" value="0"/>
+    <xacro:property name = "camera_axle_z" value="${body_height/2}"/>
+
+    <!-- ===== 로봇 색상 RGBA ===== -->
+
+    <!-- 차체 -->
+    <xacro:property name="color_chassis"
+                    value="0.10 0.18 0.30 1.0"/>
+
+    <!-- 금속 팔 -->
+    <xacro:property name="color_arm"
+                    value="0.75 0.78 0.82 1.0"/>
+
+    <!-- 모터 -->
+    <xacro:property name="color_motor"
+                    value="0.95 0.42 0.08 1.0"/>
+
+    <!-- 타이어 -->
+    <xacro:property name="color_tire"
+                    value="0.09 0.10 0.12 1.0"/>
+
+    <!-- 휠 금속 -->
+    <xacro:property name="color_metal"
+                    value="0.65 0.68 0.72 1.0"/>
+
+    <!-- 그리퍼 본체 -->
+    <xacro:property name="color_gripper_body"
+                    value="0.12 0.13 0.15 1.0"/>
+
+    <!-- 손가락 고무 -->
+    <xacro:property name="color_gripper_rubber"
+                    value="0.08 0.08 0.09 1.0"/>
+
+    <!-- ===== URDF Materials ===== -->
+
+    <material name="robot_chassis">
+        <color rgba="${color_chassis}"/>
+    </material>
+
+    <material name="robot_arm">
+        <color rgba="${color_arm}"/>
+    </material>
+
+    <material name="robot_motor">
+        <color rgba="${color_motor}"/>
+    </material>
+
+    <material name="robot_tire">
+        <color rgba="${color_tire}"/>
+    </material>
+
+    <material name="robot_metal">
+        <color rgba="${color_metal}"/>
+    </material>
+
+    <material name="gripper_body_black">
+        <color rgba="${color_gripper_body}"/>
+    </material>
+
+    <material name="gripper_silver">
+        <color rgba="${color_metal}"/>
+    </material>
+
+    <material name="gripper_rubber">
+        <color rgba="${color_gripper_rubber}"/>
+    </material>
+
+    <!-- 텍스처 이미지 경로 -->
+    <xacro:property name="texture_chassis"
+                    value="package:/project_bringup/textures/chassis.png"/>
+
+    <!-- 차체 이미지 재질 -->
+    <material name="robot_chassis_texture">
+        <texture filename="${texture_chassis}"/>
+    </material>
+</robot>

@@ -1,0 +1,58 @@
+# ROS2 Workspace
+/build/
+/install/
+/log/
+
+# IDE
+.vscode/
+.idea/
+*.vc.db
+*.vc.db.lock
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Virtual Environment
+.venv/
+venv/
+
+# External Repository
+
+# Generated TF Files
+/frames_*.gv
+/frames_*.pdf
+
+# ROS Bag
+/bags/
+/rosbags/
+*.db3
+*.mcap
+
+# Gazebo
+.gz/
+.gazebo/
+*.log
+
+# AI Model Weights
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Security
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Temporary Files
+*.tmp
+*.swp
+*~
