@@ -136,7 +136,7 @@
 
     <!-- 텍스처 이미지 경로 -->
     <xacro:property name="texture_chassis"
-                    value="package:/project_bringup/textures/chassis.png"/>
+                    value="package://project_bringup/textures/chassis.png"/>
 
     <!-- 차체 이미지 재질 -->
     <material name="robot_chassis_texture">
