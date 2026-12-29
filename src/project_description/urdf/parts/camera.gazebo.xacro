@@ -4,7 +4,8 @@
     <!-- Gazebo RGB-D 센서 1개
          name : sensor_d435i의 name과 같게 (예: body_camera)
          토픽  : /${name}/rgbd/image, /${name}/rgbd/depth_image, /${name}/rgbd/camera_info
-         gz_frame_id를 optical frame으로 두어야 픽셀 → 3D 계산이 TF와 맞음 -->
+         gz_frame_id = depth_frame(x 앞): Gazebo 점구름이 x-앞 규약이라 RViz에서 바르게 보임.
+         인식 노드는 역투영 결과(z-앞)를 ${name}_depth_optical_frame으로 직접 지정해서 씀 -->
     <xacro:macro name="rgbd_sensor" params="name rate:=5">
         <gazebo reference="${name}_depth_frame">
             <sensor name="${name}_rgbd" type="rgbd_camera">

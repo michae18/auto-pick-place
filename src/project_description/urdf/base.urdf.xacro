@@ -6,7 +6,7 @@
 
     <!-- ===== 외부 패키지: d435i 카메라, OpenMANIPULATOR-X ===== -->
     <xacro:include filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro"/>
-    <xacro:include filename="$(find open_manipulator_description)/urdf/open_manipulator_x/open_manipulator_x_arm.urdf.xacro"/>
+    <xacro:include filename="$(find project_description)/urdf/parts/omx_scaled.xacro"/>
     <xacro:include filename="$(find open_manipulator_description)/gazebo/open_manipulator_x.gazebo.xacro"/>
     <xacro:include filename="$(find open_manipulator_description)/ros2_control/open_manipulator_x_position.ros2_control.xacro"/>
 
@@ -42,7 +42,7 @@
 
     <!-- ===== 로봇팔: OpenMANIPULATOR-X (그리퍼 포함) ===== -->
     <!-- 이 매크로는 parent 인자가 없음 → link1부터 만들고, 붙이는 joint는 우리가 직접 만듦 -->
-    <xacro:open_manipulator_x prefix=""/>
+    <xacro:open_manipulator_x_scaled prefix="" S="${arm_scale}" gripper_effort="${gripper_effort}"/>
     <joint name="arm_mount_joint" type="fixed">
         <parent link="base_link"/>
         <child link="link1"/>

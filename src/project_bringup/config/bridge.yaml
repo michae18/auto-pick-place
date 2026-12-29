@@ -15,19 +15,16 @@
   ros_type_name: "sensor_msgs/msg/Image"
   gz_type_name: "gz.msgs.Image"
   direction: GZ_TO_ROS
-
 - ros_topic_name: "/body_camera/rgbd/depth_image"
   gz_topic_name: "/body_camera/rgbd/depth_image"
   ros_type_name: "sensor_msgs/msg/Image"
   gz_type_name: "gz.msgs.Image"
   direction: GZ_TO_ROS
-
 - ros_topic_name: "/body_camera/rgbd/camera_info"
   gz_topic_name: "/body_camera/rgbd/camera_info"
   ros_type_name: "sensor_msgs/msg/CameraInfo"
   gz_type_name: "gz.msgs.CameraInfo"
   direction: GZ_TO_ROS
-
 - ros_topic_name: "/body_camera/rgbd/points"
   gz_topic_name: "/body_camera/rgbd/points"
   ros_type_name: "sensor_msgs/msg/PointCloud2"
@@ -40,24 +37,17 @@
   ros_type_name: "sensor_msgs/msg/Image"
   gz_type_name: "gz.msgs.Image"
   direction: GZ_TO_ROS
-
 - ros_topic_name: "/wrist_camera/rgbd/depth_image"
   gz_topic_name: "/wrist_camera/rgbd/depth_image"
   ros_type_name: "sensor_msgs/msg/Image"
   gz_type_name: "gz.msgs.Image"
   direction: GZ_TO_ROS
-
 - ros_topic_name: "/wrist_camera/rgbd/camera_info"
   gz_topic_name: "/wrist_camera/rgbd/camera_info"
   ros_type_name: "sensor_msgs/msg/CameraInfo"
   gz_type_name: "gz.msgs.CameraInfo"
   direction: GZ_TO_ROS
-
-- ros_topic_name: "/wrist_camera/rgbd/points"
-  gz_topic_name: "/wrist_camera/rgbd/points"
-  ros_type_name: "sensor_msgs/msg/PointCloud2"
-  gz_type_name: "gz.msgs.PointCloudPacked"
-  direction: GZ_TO_ROS
+# 손목 점구름은 인식에 안 쓰므로 뺌 (노트북 부하 줄이기). RViz로 보고 싶으면 위와 같은 형식으로 추가
 
 # ---------- 바퀴 상태, 주행 ----------
 # 팔/그리퍼 관절 상태는 ros2_control의 joint_state_broadcaster가 같은 /joint_states로 발행
@@ -66,11 +56,8 @@
   ros_type_name: "sensor_msgs/msg/JointState"
   gz_type_name: "gz.msgs.Model"
   direction: GZ_TO_ROS
-
 - ros_topic_name: "/cmd_vel"
   gz_topic_name: "/cmd_vel"
   ros_type_name: "geometry_msgs/msg/Twist"
   gz_type_name: "gz.msgs.Twist"
   direction: ROS_TO_GZ
-
-# /project_bot/test/*_pos 는 삭제: 팔은 이제 /arm_controller, /gripper_controller (ros2_control)로 제어

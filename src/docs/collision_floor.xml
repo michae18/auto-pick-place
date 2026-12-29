@@ -1,0 +1,10 @@
+<!-- small_warehouse.world 의 <world name="warehouse"> 바로 안쪽에 넣는 '보이지 않는 바닥'.
+     (이미 넣었다면 다시 넣지 마세요. 같은 이름 모델이 둘이면 Gazebo가 하나를 거부합니다) -->
+<model name="collision_floor">
+  <static>true</static>
+  <link name="link">
+    <collision name="collision">
+      <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+    </collision>
+  </link>
+</model>
