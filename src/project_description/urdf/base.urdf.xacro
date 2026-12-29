@@ -43,9 +43,13 @@
     <!-- 오른쪽 손가락 -->
     <xacro:gripper_finger side="right" direction="${-1}"/>
 
-    <!-- ===== D435i Camera ===== -->
-    <xacro:sensor_d435i parent="base_link" name="camera" use_nominal_extrinsics="true" use_mesh="true" add_plug="false">
-        <origin xyz="${camera_axle_x} ${camera_axle_y} ${camera_axle_z}" rpy="0 0 0"/>
+    <!-- ===== D435i Camera: 손목(그리퍼 위)에 장착 ===== -->
+    <xacro:sensor_d435i parent="hand_motor_link" name="hand_camera" use_nominal_extrinsics="true" use_mesh="true" add_plug="false">
+        <origin xyz="${hand_camera_axle_x} ${hand_camera_axle_y} ${hand_camera_axle_z}" rpy="0 0 0"/>
+    </xacro:sensor_d435i>
+    <!-- ===== D435i Camera: 로봇 위에 장착 ===== -->
+    <xacro:sensor_d435i parent="base_link" name="base_camera" use_nominal_extrinsics="true" use_mesh="true" add_plug="false">
+        <origin xyz="${base_camera_axle_x} ${base_camera_axle_y} ${base_camera_axle_z}" rpy="0 0 0"/>
     </xacro:sensor_d435i>
     <!-- Gazebo RGB-D Sensor 부착-->
     <xacro:include filename="parts/camera.gazebo.xacro"/>

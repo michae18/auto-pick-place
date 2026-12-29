@@ -41,7 +41,7 @@
     <xacro:property name="hand_motor_wid" value="0.08"/>
 
     <!-- 파지 부품 위치 상수 -->
-    <xacro:property name = "hand_base_axle_x" value = "0.12"/>
+    <xacro:property name = "hand_base_axle_x" value = "-0.15"/>   <!-- 음수 = 몸통 앞쪽. 바닥 물체를 집으려고 -0.12 m 뒤 → 0.15 m 앞으로 이동 -->
     <xacro:property name = "hand_base_axle_z" value = "${hand_base_body_height/2 + body_height/2}"/>
     <xacro:property name = "hand_base_cylinder_axle_z" value = "${hand_base_body_height/2 + hand_base_cylinder_wid/2}"/>
 
@@ -64,11 +64,19 @@
     <!-- 이동 거리 및 질량 -->
     <xacro:property name="finger_move_length" value="0.03"/>
     <xacro:property name="finger_mass" value="0.05"/>
+    <xacro:property name="finger_effort" value="10.0"/>      <!-- 한쪽 최대 쥐는 힘 (N) -->
+    <xacro:property name="finger_p_gain" value="1000.0"/>
+    <xacro:property name="finger_d_gain" value="100.0"/>     <!-- 감쇠: 손가락이 닫히는 속도를 줄여 물체를 덜 밀어냄 -->
+
+    <!-- 손목 카메라 장착 위치 (손목 모터 기준). 손가락이 벌어지는 방향(z) 바깥, 그리퍼 위쪽 -->
+    <xacro:property name = "hand_camera_axle_x" value="0.03"/>
+    <xacro:property name = "hand_camera_axle_y" value="0"/>
+    <xacro:property name = "hand_camera_axle_z" value="0.07"/>
 
     <!-- 카메라 장착 위치 상수 -->
-    <xacro:property name = "camera_axle_x" value="${body_length/2 - 0.05}"/>
-    <xacro:property name = "camera_axle_y" value="0"/>
-    <xacro:property name = "camera_axle_z" value="${body_height/2}"/>
+    <xacro:property name = "base_camera_axle_x" value="${body_length}"/>
+    <xacro:property name = "base_camera_axle_y" value="0"/>
+    <xacro:property name = "base_camera_axle_z" value="${body_height/2}"/>
 
     <!-- ===== 로봇 색상 RGBA ===== -->
 
@@ -136,7 +144,7 @@
 
     <!-- 텍스처 이미지 경로 -->
     <xacro:property name="texture_chassis"
-                    value="package://project_bringup/textures/chassis.png"/>
+                    value="package:/project_bringup/textures/chassis.png"/>
 
     <!-- 차체 이미지 재질 -->
     <material name="robot_chassis_texture">

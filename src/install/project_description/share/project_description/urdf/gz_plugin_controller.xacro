@@ -1,0 +1,53 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- 바퀴 구동 -->
+    <gazebo>
+        <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+            <left_joint>f_left_wheel_joint</left_joint>
+            <right_joint>f_right_wheel_joint</right_joint>
+            <left_joint>r_left_wheel_joint</left_joint>
+            <right_joint>r_right_wheel_joint</right_joint>
+            <wheel_separation>${2 * wheel_axle_y}</wheel_separation>
+            <wheel_radius>${wheel_radius}</wheel_radius>
+            <topic>/cmd_vel</topic>
+            <min_linear_acceleration>-0.5</min_linear_acceleration>
+            <max_linear_acceleration>0.5</max_linear_acceleration>
+        </plugin>
+    </gazebo>
+    <!-- 관절 위치 제어기 Macro: 관절 하나당 플러그인 하나 -->
+    <xacro:macro name="arm_position_controller" params="joint topic initial:=0.0 max_vel:=0.5">
+        <gazebo>
+            <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+                <joint_name>${joint}</joint_name>
+                <topic>${topic}</topic>
+                <initial_position>${initial}</initial_position>
+                <use_velocity_commands>true</use_velocity_commands>
+                <cmd_max>${max_vel}</cmd_max>
+            </plugin>
+        </gazebo>
+    </xacro:macro>
+    <xacro:arm_position_controller joint="hand_base_cylinder_joint" topic="/project_bot/test/base_pos"/>
+    <xacro:arm_position_controller joint="hand_2nd_motor_joint" topic="/project_bot/test/shoulder_pos"/>
+    <xacro:arm_position_controller joint="hand_3rd_motor_joint" topic="/project_bot/test/elbow_pos"/>
+    <xacro:arm_position_controller joint="hand_motor_joint" topic="/project_bot/test/wrist_pos"/>
+
+    <!-- 손가락: 힘 제한 모드 (use_velocity_commands 없음 → PID 출력이 cmd_max로 잘림)
+         두 손가락이 같은 토픽을 구독. 0 = 닫힘, finger_move_length = 열림 -->
+    <xacro:macro name="finger_controller" params="joint">
+        <gazebo>
+            <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+                <joint_name>${joint}</joint_name>
+                <topic>/project_bot/test/gripper_pos</topic>
+                <initial_position>${finger_move_length}</initial_position>
+                <p_gain>${finger_p_gain}</p_gain>
+                <i_gain>0.0</i_gain>
+                <d_gain>${finger_d_gain}</d_gain>
+                <i_max>0.0</i_max>
+                <i_min>0.0</i_min>
+                <cmd_max>${finger_effort}</cmd_max>
+                <cmd_min>${-finger_effort}</cmd_min>
+            </plugin>
+        </gazebo>
+    </xacro:macro>
+    <xacro:finger_controller joint="left_finger_joint"/>
+    <xacro:finger_controller joint="right_finger_joint"/>
+</robot>

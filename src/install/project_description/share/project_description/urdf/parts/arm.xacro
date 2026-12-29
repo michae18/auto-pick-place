@@ -1,0 +1,202 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"> 
+
+    <!-- 실린더 link 1개 -->
+    <xacro:macro name="arm_cylinder" params="name length mass rpy">
+        <link name="${name}">
+            <visual>
+                <origin rpy="${rpy}"/>
+                <geometry>
+                    <cylinder radius="${hand_cylinder_rad}" length="${length}"/>
+                </geometry>
+                <material name="robot_arm"/>
+            </visual>
+            <xacro:cylinder_physics mass="${mass}" radius="${hand_cylinder_rad}" length="${length}" rpy="${rpy}"/>
+        </link>
+    </xacro:macro>
+
+
+    <!-- 구동체 1개 = 회전 joint + 모터 link. limit은 +-값으로 대칭 -->
+    <xacro:macro name="arm_motor" params="name parent xyz limit effort:=10.0">
+        <joint name="${name}_motor_joint" type="revolute">
+            <parent link="${parent}"/>
+            <child link="${name}_motor_link"/>
+            <origin xyz="${xyz}"/>
+            <axis xyz="0 1 0"/>
+            <limit lower="${-limit}" upper="${limit}" effort="${effort}" velocity="1.0"/>
+        </joint>
+        <link name="${name}_motor_link">
+            <visual>
+                <origin rpy="${pi/2} 0 0"/>
+                <geometry>
+                    <cylinder radius="${hand_motor_rad}" length="${hand_motor_wid}"/>
+                </geometry>
+                <material name="robot_motor"/>
+            </visual>
+            <xacro:cylinder_physics mass="${hand_motor_mass}" radius="${hand_motor_rad}" length="${hand_motor_wid}" rpy="${pi/2} 0 0"/>
+        </link>
+    </xacro:macro>
+
+
+    <!-- 팔 마디 1개 = 구동체 + 실린더 -->
+    <xacro:macro name="arm_segment" params="name parent xyz limit length mass">
+        <xacro:arm_motor name="${name}" parent="${parent}" xyz="${xyz}" limit="${limit}"/>
+        <xacro:arm_cylinder name="${name}_cylinder" length="${length}" mass="${mass}" rpy="0 ${pi/2} 0"/>
+        <joint name="${name}_cylinder_joint" type="fixed">
+            <parent link="${name}_motor_link"/>
+            <child link="${name}_cylinder"/>
+            <origin xyz="${length/2} 0 0"/>
+        </joint>
+    </xacro:macro>
+
+
+    <!-- ===== 팔 조립 ===== -->
+    <!-- 받침: 하나뿐이라 매크로로 만들지 않음 -->
+    <link name="hand_base_link">
+        <visual>
+            <geometry>
+                <box size="${hand_base_body_length} ${hand_base_body_width} ${hand_base_body_height}"/>
+            </geometry>
+            <material name="robot_chassis"/>
+        </visual>
+        <xacro:box_physics mass="${hand_base_mass}" length="${hand_base_body_length}" width="${hand_base_body_width}" height="${hand_base_body_height}"/>
+    </link>
+    <joint name="hand_base_body_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="hand_base_link"/>
+        <origin xyz="${-hand_base_axle_x} 0 ${hand_base_axle_z}"/>
+    </joint>
+
+
+    <!-- 베이스 회전 (z축) -->
+    <xacro:arm_cylinder name="hand_base_cylinder" length="${hand_base_cylinder_wid}" mass="${hand_base_cylinder_mass}" rpy="0 0 0"/>
+    <joint name="hand_base_cylinder_joint" type="revolute">
+        <parent link="hand_base_link"/>
+        <child link="hand_base_cylinder"/>
+        <origin xyz="0 0 ${hand_base_cylinder_axle_z}"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="${-pi}" upper="${pi}" effort="10.0" velocity="1.0"/>
+    </joint>
+
+    <!-- 어깨 마디 -->
+    <xacro:arm_segment name="hand_2nd" parent="hand_base_cylinder" xyz="0 0 ${hand_base_cylinder_axle_z/2}" limit="${pi/2}" length="${hand_2nd_cylinder_wid}" mass="${hand_2nd_cylinder_mass}"/>
+    
+    <!-- 팔꿈치 마디 -->
+    <xacro:arm_segment name="hand_3rd" parent="hand_2nd_cylinder" xyz="${hand_2nd_cylinder_wid/2} 0 0" limit="${3*pi/4}" length="${hand_3rd_cylinder_wid}" mass="${hand_3rd_cylinder_mass}"/>
+    
+    <!-- 손목 -->
+    <xacro:arm_motor name="hand" parent="hand_3rd_cylinder" xyz="${hand_3rd_cylinder_wid/2} 0 0" limit="${pi/2}" effort="5.0"/>
+    
+    <!-- 손 -->
+    <link name="hand_link">
+        <visual>
+            <geometry>
+                <box size="${hand_length} ${hand_width} ${hand_height}"/>
+            </geometry>
+            <material name="gripper_body_black"/>
+
+        </visual>
+        <xacro:box_physics mass="${hand_mass}" length="${hand_length}" width="${hand_width}" height="${hand_height}"/>
+    </link>
+    <joint name="hand_joint" type="fixed">
+        <parent link="hand_motor_link"/>
+        <child link="hand_link"/>
+        <origin xyz="${hand_length/2} 0 0" rpy="${pi/2} 0 ${pi/2}"/>
+    </joint>
+
+
+    <!-- L자 손가락 하나 -->
+    <xacro:macro name="gripper_finger" params="side direction">
+
+        <link name="${side}_finger_link">
+
+            <!-- ① 금속 슬라이더 -->
+            <visual>
+                <origin xyz="0 0 ${finger_mount_height/2}"/>
+
+                <geometry>
+                    <box size="${finger_length * 0.75}
+                            ${finger_width}
+                            ${finger_mount_height}"/>
+                </geometry>
+                <material name="gripper_silver"/>
+            </visual>
+
+            <!-- ② 검은색 파지 패드 -->
+            <visual>
+                <origin xyz="0 0 ${finger_mount_height + finger_height/2}"/>
+
+                <geometry>
+                    <box size="${finger_length}
+                            ${finger_width}
+                            ${finger_height}"/>
+                </geometry>
+
+                <material name="gripper_rubber"/>
+            </visual>
+
+            <!-- ③ 슬라이더 충돌 형상 -->
+            <collision>
+                <origin xyz="0 0 ${finger_mount_height/2}"/>
+
+                <geometry>
+                    <box size="${finger_length * 0.75}
+                            ${finger_width}
+                            ${finger_mount_height}"/>
+                </geometry>
+            </collision>
+
+            <!-- ④ 파지 패드 충돌 형상 -->
+            <collision>
+                <origin xyz="0 0 ${finger_mount_height + finger_height/2}"/>
+
+                <geometry>
+                    <box size="${finger_length}
+                            ${finger_width}
+                            ${finger_height}"/>
+                </geometry>
+            </collision>
+
+            <!-- ⑤ 초기 시뮬레이션용 관성 근사 -->
+            <xacro:property
+                name="total_height"
+                value="${finger_mount_height + finger_height}"/>
+
+            <inertial>
+                <origin xyz="0 0 ${total_height/2}"/>
+                <mass value="${finger_mass}"/>
+
+                <inertia
+                    ixx="${finger_mass/12 * (finger_width**2 + total_height**2)}"
+                    ixy="0"
+                    ixz="0"
+                    iyy="${finger_mass/12 * (finger_length**2 + total_height**2)}"
+                    iyz="0"
+                    izz="${finger_mass/12 * (finger_length**2 + finger_width**2)}"/>
+            </inertial>
+
+        </link>
+
+        <!-- ⑥ 손가락 직선 이동 관절 -->
+        <joint name="${side}_finger_joint" type="prismatic">
+
+            <parent link="hand_link"/>
+            <child link="${side}_finger_link"/>
+
+            <origin
+                xyz="0
+                    ${direction * finger_width/2}
+                    ${hand_height/2}"
+                rpy="0 0 0"/>
+
+            <axis xyz="0 ${direction} 0"/>
+
+            <limit
+                lower="0"
+                upper="${finger_move_length}"
+                effort="${finger_effort}"
+                velocity="0.05"/>
+
+        </joint>
+
+    </xacro:macro>
+</robot>

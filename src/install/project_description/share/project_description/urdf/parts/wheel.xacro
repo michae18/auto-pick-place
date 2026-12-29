@@ -1,0 +1,46 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!--
+        바퀴 1개 = link + joint
+                name    : 이름 앞부분 (예: f_left -> f_left_wheel_link, f_left_wheel_joint)
+                x_sign  : 앞 1, 뒤 -1
+                y_sign  : 왼쪽 1, 오른쪽 -1 
+    -->
+    <xacro:macro name="wheel" params="name x_sign y_sign">
+        <link name="${name}_wheel_link">
+
+            <!-- 타이어 -->
+            <visual>
+                <origin rpy="${pi/2} 0 0"/>
+                <geometry>
+                    <cylinder radius="${wheel_radius}"
+                            length="${wheel_width}"/>
+                </geometry>
+                <material name="robot_tire"/>
+            </visual>
+
+            <!-- 휠 중심 -->
+            <visual>
+                <origin rpy="${pi/2} 0 0"/>
+                <geometry>
+                    <cylinder radius="${wheel_radius * 0.55}"
+                            length="${wheel_width * 1.02}"/>
+                </geometry>
+                <material name="robot_metal"/>
+            </visual>
+
+            <xacro:cylinder_physics
+                mass="${wheel_mass}"
+                radius="${wheel_radius}"
+                length="${wheel_width}"
+                rpy="${pi/2} 0 0"/>
+
+        </link>
+
+        <joint name = "${name}_wheel_joint" type = "continuous">
+            <parent link = "base_link"/>
+            <child link = "${name}_wheel_link"/>
+            <origin xyz="${x_sign * wheel_axle_x} ${y_sign * wheel_axle_y} ${wheel_axle_z}"/>
+            <axis xyz ="0 1 0"/>
+        </joint>
+    </xacro:macro>
+</robot>

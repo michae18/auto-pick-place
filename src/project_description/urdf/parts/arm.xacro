@@ -100,7 +100,7 @@
     <joint name="hand_joint" type="fixed">
         <parent link="hand_motor_link"/>
         <child link="hand_link"/>
-        <origin xyz="${hand_length/2} 0 0" rpy="${pi/2} 0 ${pi/2}"/>
+        <origin xyz="${hand_length} 0 0" rpy="0 ${pi/2} 0"/>
     </joint>
 
 
@@ -193,7 +193,7 @@
             <limit
                 lower="0"
                 upper="${finger_move_length}"
-                effort="10.0"
+                effort="${finger_effort}"
                 velocity="0.05"/>
 
         </joint>

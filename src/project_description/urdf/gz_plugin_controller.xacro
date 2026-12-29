@@ -29,4 +29,25 @@
     <xacro:arm_position_controller joint="hand_2nd_motor_joint" topic="/project_bot/test/shoulder_pos"/>
     <xacro:arm_position_controller joint="hand_3rd_motor_joint" topic="/project_bot/test/elbow_pos"/>
     <xacro:arm_position_controller joint="hand_motor_joint" topic="/project_bot/test/wrist_pos"/>
+
+    <!-- 손가락: 힘 제한 모드 (use_velocity_commands 없음 → PID 출력이 cmd_max로 잘림)
+         두 손가락이 같은 토픽을 구독. 0 = 닫힘, finger_move_length = 열림 -->
+    <xacro:macro name="finger_controller" params="joint">
+        <gazebo>
+            <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+                <joint_name>${joint}</joint_name>
+                <topic>/project_bot/test/gripper_pos</topic>
+                <initial_position>${finger_move_length}</initial_position>
+                <p_gain>${finger_p_gain}</p_gain>
+                <i_gain>0.0</i_gain>
+                <d_gain>${finger_d_gain}</d_gain>
+                <i_max>0.0</i_max>
+                <i_min>0.0</i_min>
+                <cmd_max>${finger_effort}</cmd_max>
+                <cmd_min>${-finger_effort}</cmd_min>
+            </plugin>
+        </gazebo>
+    </xacro:macro>
+    <xacro:finger_controller joint="left_finger_joint"/>
+    <xacro:finger_controller joint="right_finger_joint"/>
 </robot>

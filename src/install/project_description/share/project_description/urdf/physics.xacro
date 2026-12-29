@@ -1,0 +1,96 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- ==================================== -->
+    <!-- Box 물리 모델                         -->
+    <!-- ==================================== -->
+
+    <xacro:macro name="box_physics"
+                 params="mass length width height">
+
+        <collision>
+            <geometry>
+                <box size="${length} ${width} ${height}"/>
+            </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+
+            <mass value="${mass}"/>
+
+            <inertia
+                ixx="${mass/12 * (width**2 + height**2)}"
+                ixy="0"
+                ixz="0"
+                iyy="${mass/12 * (length**2 + height**2)}"
+                iyz="0"
+                izz="${mass/12 * (length**2 + width**2)}"/>
+        </inertial>
+
+    </xacro:macro>
+
+
+    <!-- ==================================== -->
+    <!-- Cylinder 물리 모델                    -->
+    <!-- ==================================== -->
+
+    <xacro:macro name="cylinder_physics"
+                 params="mass radius length rpy">
+
+        <collision>
+            <origin xyz="0 0 0" rpy="${rpy}"/>
+
+            <geometry>
+                <cylinder radius="${radius}"
+                          length="${length}"/>
+            </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="0 0 0" rpy="${rpy}"/>
+
+            <mass value="${mass}"/>
+
+            <inertia
+                ixx="${mass/12 * (3*radius**2 + length**2)}"
+                ixy="0"
+                ixz="0"
+                iyy="${mass/12 * (3*radius**2 + length**2)}"
+                iyz="0"
+                izz="${mass/2 * radius**2}"/>
+        </inertial>
+
+    </xacro:macro>
+
+
+    <!-- ==================================== -->
+    <!-- Sphere 물리 모델                      -->
+    <!-- ==================================== -->
+
+    <xacro:macro name="sphere_physics"
+                 params="mass radius">
+
+        <collision>
+            <geometry>
+                <sphere radius="${radius}"/>
+            </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+
+            <mass value="${mass}"/>
+
+            <inertia
+                ixx="${2/5 * mass * radius**2}"
+                ixy="0"
+                ixz="0"
+                iyy="${2/5 * mass * radius**2}"
+                iyz="0"
+                izz="${2/5 * mass * radius**2}"/>
+        </inertial>
+
+    </xacro:macro>
+
+</robot>

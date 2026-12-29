@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot name = "project_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- d435i 공식 모델 불러오기 -->
+    <xacro:include
+    filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro"/>
+
+    <!-- 상수와 매크로 -->
+    <xacro:include filename="properties.xacro"/>
+    <xacro:include filename="physics.xacro"/>
+    <xacro:include filename="parts/wheel.xacro"/>
+
+    <link name="base_footprint"/>
+
+    <!-- 로봇 몸체 -->
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <box size="${body_length} ${body_width} ${body_height}"/>
+            </geometry>
+            <material name="robot_chassis"/>
+        </visual>
+        <xacro:box_physics mass="${body_mass}" length="${body_length}" width="${body_width}" height="${body_height}"/>
+    </link>
+
+    <joint name="base_footprint_to_base_link" type="fixed">
+        <parent link="base_footprint"/>
+        <child link="base_link"/>
+        <origin xyz="0 0 ${base_link_height}" rpy="0 0 0"/>
+    </joint>
+
+
+    <!-- 바퀴 4개 -->
+    <xacro:wheel name="f_left" x_sign="1" y_sign="1"/>
+    <xacro:wheel name="f_right" x_sign="1" y_sign="-1"/>
+    <xacro:wheel name="r_left" x_sign="-1" y_sign="1"/>
+    <xacro:wheel name="r_right" x_sign="-1" y_sign="-1"/>
+    <!-- 로봇팔 -->
+    <xacro:include filename="parts/arm.xacro"/>
+
+    <!-- 왼쪽 손가락 -->
+    <xacro:gripper_finger side="left" direction="${1}"/>
+
+    <!-- 오른쪽 손가락 -->
+    <xacro:gripper_finger side="right" direction="${-1}"/>
+
+    <!-- ===== D435i Camera: 손목(그리퍼 위)에 장착 ===== -->
+    <xacro:sensor_d435i parent="hand_motor_link" name="camera" use_nominal_extrinsics="true" use_mesh="true" add_plug="false">
+        <origin xyz="${camera_axle_x} ${camera_axle_y} ${camera_axle_z}" rpy="0 0 0"/>
+    </xacro:sensor_d435i>
+    <!-- Gazebo RGB-D Sensor 부착-->
+    <xacro:include filename="parts/camera.gazebo.xacro"/>
+    <!-- Gazebo Joint State 연결 -->
+    <xacro:include filename="joint.urdf.xacro"/>
+    <!-- 바퀴, 팔 제어 플러그인 -->
+    <xacro:include filename="gz_plugin_controller.xacro"/>
+</robot>
