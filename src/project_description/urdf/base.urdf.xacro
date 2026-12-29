@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot name = "project_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
-    <!-- d435i 공식 모델 불러오기 -->
-    <xacro:include
-    filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro"/>
+<robot name="project_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- OpenMANIPULATOR-X의 ros2_control 매크로가 이 인자를 읽음 (true = Gazebo) -->
+    <xacro:arg name="use_sim" default="true"/>
+
+    <!-- ===== 외부 패키지: d435i 카메라, OpenMANIPULATOR-X ===== -->
+    <xacro:include filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro"/>
+    <xacro:include filename="$(find open_manipulator_description)/urdf/open_manipulator_x/open_manipulator_x_arm.urdf.xacro"/>
+    <xacro:include filename="$(find open_manipulator_description)/gazebo/open_manipulator_x.gazebo.xacro"/>
+    <xacro:include filename="$(find open_manipulator_description)/ros2_control/open_manipulator_x_position.ros2_control.xacro"/>
 
     <!-- 상수와 매크로 -->
     <xacro:include filename="properties.xacro"/>
@@ -28,33 +34,47 @@
         <origin xyz="0 0 ${base_link_height}" rpy="0 0 0"/>
     </joint>
 
-
     <!-- 바퀴 4개 -->
     <xacro:wheel name="f_left" x_sign="1" y_sign="1"/>
     <xacro:wheel name="f_right" x_sign="1" y_sign="-1"/>
     <xacro:wheel name="r_left" x_sign="-1" y_sign="1"/>
     <xacro:wheel name="r_right" x_sign="-1" y_sign="-1"/>
-    <!-- 로봇팔 -->
-    <xacro:include filename="parts/arm.xacro"/>
 
-    <!-- 왼쪽 손가락 -->
-    <xacro:gripper_finger side="left" direction="${1}"/>
+    <!-- ===== 로봇팔: OpenMANIPULATOR-X (그리퍼 포함) ===== -->
+    <!-- 이 매크로는 parent 인자가 없음 → link1부터 만들고, 붙이는 joint는 우리가 직접 만듦 -->
+    <xacro:open_manipulator_x prefix=""/>
+    <joint name="arm_mount_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="link1"/>
+        <origin xyz="${arm_mount_x} 0 ${arm_mount_z}" rpy="0 0 0"/>
+    </joint>
 
-    <!-- 오른쪽 손가락 -->
-    <xacro:gripper_finger side="right" direction="${-1}"/>
+    <!-- 팔의 Gazebo 마찰 설정 + ros2_control 하드웨어 (use_sim=true → gz_ros2_control) -->
+    <xacro:open_manipulator_x_gazebo prefix=""/>
+    <xacro:open_manipulator_x_system name="OpenManipulatorXSystem" prefix=""/>
+    <gazebo>
+        <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+            <parameters>$(find project_bringup)/config/arm_controllers.yaml</parameters>
+        </plugin>
+    </gazebo>
 
-    <!-- ===== D435i Camera: 손목(그리퍼 위)에 장착 ===== -->
-    <xacro:sensor_d435i parent="hand_motor_link" name="hand_camera" use_nominal_extrinsics="true" use_mesh="true" add_plug="false">
-        <origin xyz="${hand_camera_axle_x} ${hand_camera_axle_y} ${hand_camera_axle_z}" rpy="0 0 0"/>
+    <!-- ===== D435i 카메라 2대 ===== -->
+    <!-- 몸통 카메라: 찾기, 멀리서 접근 -->
+    <xacro:sensor_d435i parent="base_link" name="body_camera" use_nominal_extrinsics="true" use_mesh="true" add_plug="false">
+        <origin xyz="${body_camera_x} 0 ${body_camera_z}" rpy="0 ${body_camera_pitch} 0"/>
     </xacro:sensor_d435i>
-    <!-- ===== D435i Camera: 로봇 위에 장착 ===== -->
-    <xacro:sensor_d435i parent="base_link" name="base_camera" use_nominal_extrinsics="true" use_mesh="true" add_plug="false">
-        <origin xyz="${base_camera_axle_x} ${base_camera_axle_y} ${base_camera_axle_z}" rpy="0 0 0"/>
+    <!-- 손목 카메라: 가까이 접근, 집기 직전 확인 -->
+    <xacro:sensor_d435i parent="link5" name="wrist_camera" use_nominal_extrinsics="true" use_mesh="true" add_plug="false">
+        <origin xyz="${wrist_camera_x} 0 ${wrist_camera_z}" rpy="0 0 0"/>
     </xacro:sensor_d435i>
-    <!-- Gazebo RGB-D Sensor 부착-->
+
+    <!-- Gazebo RGB-D 센서: 카메라마다 하나 -->
     <xacro:include filename="parts/camera.gazebo.xacro"/>
-    <!-- Gazebo Joint State 연결 -->
+    <xacro:rgbd_sensor name="body_camera"/>
+    <xacro:rgbd_sensor name="wrist_camera"/>
+
+    <!-- 바퀴 관절 상태 (팔 관절 상태는 ros2_control의 joint_state_broadcaster가 발행) -->
     <xacro:include filename="joint.urdf.xacro"/>
-    <!-- 바퀴, 팔 제어 플러그인 -->
+    <!-- 바퀴 구동 -->
     <xacro:include filename="gz_plugin_controller.xacro"/>
 </robot>

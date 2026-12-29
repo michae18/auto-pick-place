@@ -5,8 +5,10 @@ from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
     IncludeLaunchDescription,
+    RegisterEventHandler,
     SetEnvironmentVariable,
 )
+from launch.event_handlers import OnProcessExit
 
 from launch.conditions import IfCondition
 
@@ -232,6 +234,30 @@ def generate_launch_description():
     )
 
     # ========================================
+    # 10-1. 팔 제어기 실행 (ros2_control)
+    #   로봇 스폰이 끝나야 gz_ros2_control의 controller_manager가 생김
+    #   → 스폰 종료 후 joint_state_broadcaster → 그다음 팔/그리퍼 제어기
+    # ========================================
+    def spawner(name):
+        return Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=[name, '--controller-manager', '/controller_manager'],
+            output='screen',
+        )
+
+    joint_state_broadcaster = spawner('joint_state_broadcaster')
+    arm_controller = spawner('arm_controller')
+    gripper_controller = spawner('gripper_controller')
+
+    start_broadcaster = RegisterEventHandler(
+        OnProcessExit(target_action=spawn_robot, on_exit=[joint_state_broadcaster])
+    )
+    start_arm_controllers = RegisterEventHandler(
+        OnProcessExit(target_action=joint_state_broadcaster, on_exit=[arm_controller, gripper_controller])
+    )
+
+    # ========================================
     # 11. move to project_teleop ( 주행 + 팔 관절 움직임)
     # ========================================
     teleop = Node(
@@ -239,7 +265,8 @@ def generate_launch_description():
         executable='keyboard_teleop',
         name = 'keyboard_teleop',
         output = 'screen',
-        prefix='gnome-terminal --'
+        prefix='gnome-terminal --',
+        condition=IfCondition(LaunchConfiguration('teleop')),   # 팔 부분은 다음 단계에서 새 제어기에 맞게 수정
     )
     # ========================================
     # 11. LaunchDescription 반환
@@ -271,6 +298,10 @@ def generate_launch_description():
             'yaw', default_value='0.0'
         ),
 
+        DeclareLaunchArgument(
+            'teleop', default_value='true'
+        ),
+
         resource_path,
 
         gazebo,
@@ -278,6 +309,10 @@ def generate_launch_description():
         robot_state_publisher,
 
         spawn_robot,
+
+        start_broadcaster,
+
+        start_arm_controllers,
 
         bridge,
 

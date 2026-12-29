@@ -21,6 +21,8 @@
     <xacro:property name = "wheel_axle_y" value = "0.25"/>
     <xacro:property name="wheel_axle_z"  value="${wheel_radius - base_link_height}"/>
 
+    <!-- ===== 아래 '파지/손가락' 상수는 직접 만든 팔용 (OpenMANIPULATOR-X로 바꾼 뒤에는 사용 안 함) ===== -->
+
     <!-- 파지 받침 부품 크기 -->
     <xacro:property name = "hand_base_body_length" value = "0.20"/>
     <xacro:property name = "hand_base_body_width" value = "0.15"/>
@@ -41,7 +43,7 @@
     <xacro:property name="hand_motor_wid" value="0.08"/>
 
     <!-- 파지 부품 위치 상수 -->
-    <xacro:property name = "hand_base_axle_x" value = "-0.15"/>   <!-- 음수 = 몸통 앞쪽. 바닥 물체를 집으려고 -0.12 m 뒤 → 0.15 m 앞으로 이동 -->
+    <xacro:property name = "hand_base_axle_x" value = "0.12"/>
     <xacro:property name = "hand_base_axle_z" value = "${hand_base_body_height/2 + body_height/2}"/>
     <xacro:property name = "hand_base_cylinder_axle_z" value = "${hand_base_body_height/2 + hand_base_cylinder_wid/2}"/>
 
@@ -64,19 +66,25 @@
     <!-- 이동 거리 및 질량 -->
     <xacro:property name="finger_move_length" value="0.03"/>
     <xacro:property name="finger_mass" value="0.05"/>
-    <xacro:property name="finger_effort" value="10.0"/>      <!-- 한쪽 최대 쥐는 힘 (N) -->
-    <xacro:property name="finger_p_gain" value="1000.0"/>
-    <xacro:property name="finger_d_gain" value="100.0"/>     <!-- 감쇠: 손가락이 닫히는 속도를 줄여 물체를 덜 밀어냄 -->
-
-    <!-- 손목 카메라 장착 위치 (손목 모터 기준). 손가락이 벌어지는 방향(z) 바깥, 그리퍼 위쪽 -->
-    <xacro:property name = "hand_camera_axle_x" value="0.03"/>
-    <xacro:property name = "hand_camera_axle_y" value="0"/>
-    <xacro:property name = "hand_camera_axle_z" value="0.07"/>
 
     <!-- 카메라 장착 위치 상수 -->
-    <xacro:property name = "base_camera_axle_x" value="${body_length}"/>
-    <xacro:property name = "base_camera_axle_y" value="0"/>
-    <xacro:property name = "base_camera_axle_z" value="${body_height/2}"/>
+    <xacro:property name = "camera_axle_x" value="${body_length/2 - 0.05}"/>
+    <xacro:property name = "camera_axle_y" value="0"/>
+    <xacro:property name = "camera_axle_z" value="${body_height/2}"/>
+
+    <!-- ===== OpenMANIPULATOR-X 장착 위치 (base_link 기준) ===== -->
+    <!-- 몸통 윗면, 중심에서 앞으로 0.15 m. 받침대 위 3 cm 큐브를 앞 0.30~0.39 m에서 집을 수 있음 -->
+    <xacro:property name="arm_mount_x" value="0.15"/>
+    <xacro:property name="arm_mount_z" value="${body_height/2}"/>
+
+    <!-- ===== D435i 카메라 2대 ===== -->
+    <!-- 몸통 카메라: 원래 자리(윗면 앞쪽), 팔 받침과 겹치지 않게 0.215 m. 20도 아래를 봄 -->
+    <xacro:property name="body_camera_x" value="0.215"/>
+    <xacro:property name="body_camera_z" value="${body_height/2}"/>
+    <xacro:property name="body_camera_pitch" value="0.35"/>
+    <!-- 손목 카메라: OpenMANIPULATOR-X link5 윗면, 손가락 방향(link5 x)을 봄 -->
+    <xacro:property name="wrist_camera_x" value="0.03"/>
+    <xacro:property name="wrist_camera_z" value="0.045"/>
 
     <!-- ===== 로봇 색상 RGBA ===== -->
 

@@ -1,17 +1,14 @@
 <?xml version="1.0"?>
-
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-
+    <!-- 바퀴 4개만 발행. 팔/그리퍼는 joint_state_broadcaster가 /joint_states로 발행하므로
+         여기서 같이 발행하면 같은 관절 값이 두 곳에서 들어와 RViz가 떨릴 수 있음 -->
     <gazebo>
-
-        <plugin
-            filename="gz-sim-joint-state-publisher-system"
-            name="gz::sim::systems::JointStatePublisher">
-
+        <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
             <topic>/joint_states</topic>
-
+            <joint_name>f_left_wheel_joint</joint_name>
+            <joint_name>f_right_wheel_joint</joint_name>
+            <joint_name>r_left_wheel_joint</joint_name>
+            <joint_name>r_right_wheel_joint</joint_name>
         </plugin>
-
     </gazebo>
-
 </robot>

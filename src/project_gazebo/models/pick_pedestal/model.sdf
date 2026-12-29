@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 집기 받침대: 10 x 10 cm, 높이 8.5 cm, 고정 -->
+  <model name="pick_pedestal">
+    <static>true</static>
+    <link name="link">
+      <pose>0 0 0.0425 0 0 0</pose>
+      <collision name="collision"><geometry><box><size>0.10 0.10 0.085</size></box></geometry></collision>
+      <visual name="visual"><geometry><box><size>0.10 0.10 0.085</size></box></geometry>
+        <material><ambient>0.55 0.42 0.28 1</ambient><diffuse>0.55 0.42 0.28 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>

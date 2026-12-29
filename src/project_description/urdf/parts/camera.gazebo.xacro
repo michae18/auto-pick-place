@@ -1,51 +1,38 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <!-- Gazebo RGB-D Sensor -->
-    <gazebo reference="camera_depth_frame">
-
-        <sensor name="d435i_rgbd" type="rgbd_camera">
-            
-            <!-- gazebo id 추가 -->
-            <gz_frame_id>camera_depth_frame</gz_frame_id>
-
-            <always_on>true</always_on>
-            <update_rate>5</update_rate>
-            <visualize>true</visualize>
-
-            <topic>/camera/rgbd</topic>
-
-            <camera>
-                
-                <!-- Horizontal FOV: 87 degrees -->
-                <horizontal_fov>
-                    ${87 * pi / 180}
-                </horizontal_fov>
-
-                <!-- Image Resolution -->
-                <image>
-                    <width>640</width>
-                    <height>320</height>
-                    <format>R8G8B8</format>
-                </image>
-
-                <!-- Measurement Range -->
-                <clip>
-                    <near>0.15</near>
-                    <far>5.0</far>
-                </clip>
-
-                <depth_camera>
+    <!-- Gazebo RGB-D 센서 1개
+         name : sensor_d435i의 name과 같게 (예: body_camera)
+         토픽  : /${name}/rgbd/image, /${name}/rgbd/depth_image, /${name}/rgbd/camera_info
+         gz_frame_id를 optical frame으로 두어야 픽셀 → 3D 계산이 TF와 맞음 -->
+    <xacro:macro name="rgbd_sensor" params="name rate:=5">
+        <gazebo reference="${name}_depth_frame">
+            <sensor name="${name}_rgbd" type="rgbd_camera">
+                <gz_frame_id>${name}_depth_optical_frame</gz_frame_id>
+                <always_on>true</always_on>
+                <update_rate>${rate}</update_rate>
+                <visualize>true</visualize>
+                <topic>/${name}/rgbd</topic>
+                <camera>
+                    <horizontal_fov>${87 * pi / 180}</horizontal_fov>
+                    <image>
+                        <width>640</width>
+                        <height>320</height>
+                        <format>R8G8B8</format>
+                    </image>
                     <clip>
                         <near>0.15</near>
                         <far>5.0</far>
                     </clip>
-                </depth_camera>
-
-            </camera>
-
-        </sensor>
-
-    </gazebo>
+                    <depth_camera>
+                        <clip>
+                            <near>0.15</near>
+                            <far>5.0</far>
+                        </clip>
+                    </depth_camera>
+                </camera>
+            </sensor>
+        </gazebo>
+    </xacro:macro>
 
 </robot>
