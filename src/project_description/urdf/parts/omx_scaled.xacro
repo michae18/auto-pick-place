@@ -260,17 +260,8 @@
       <origin xyz="${S*(0.126)} 0 0" rpy="0 0 0"/>
     </joint>
 
-    <link name="${prefix}end_effector_link">
-      <visual>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.01 0.01 0.01" />
-        </geometry>
-        <material name="red">
-          <color rgba="1.0 0.0 0.0 1"/>
-        </material>
-      </visual>
-    </link>
+    <!-- 원본의 1 cm 빨간 상자 표시는 지움: 손목 카메라가 이것을 빨간 큐브로 착각함 -->
+    <link name="${prefix}end_effector_link"/>
 
   </xacro:macro>
 

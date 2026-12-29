@@ -37,6 +37,14 @@
       <specular>0.2 0.2 0.2 1</specular>
       <direction>-0.3 0.2 -1</direction>
     </light>
+    <model name = "collision_floor">
+        <static>true</static>
+        <link name="link">
+        <collision name="collision">
+            <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        </link>
+    </model>
     <model name="aws_robomaker_warehouse_ShelfF_01_001">
         <include>
             <uri>model://aws_robomaker_warehouse_ShelfF_01</uri>

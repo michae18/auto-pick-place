@@ -13,6 +13,8 @@ class CameraFOV(Node):
         # 'camera_fov'라는 이름으로 ROS 2 노드 초기화
         super().__init__('camera_fov')
 
+        self.frame_id = self.declare_parameter('frame_id', 'body_camera_depth_optical_frame').value
+
         # RViz에서 시야각(FOV) 영역을 시각화하기 위해 Marker 메시지를 발행하는 퍼블리셔 생성
         # 토픽 이름: '/camera/fov', 큐 사이즈: 10
         self.publisher = self.create_publisher(
@@ -62,7 +64,7 @@ class CameraFOV(Node):
         marker.frame_locked = True
         
         # 마커가 그려질 기준 좌표계 설정 (D435i의 뎁스 카메라 광학 프레임)
-        marker.header.frame_id = 'camera_depth_optical_frame'
+        marker.header.frame_id = self.frame_id
         # 현재 ROS 시간으로 타임스탬프 기록
         marker.header.stamp = self.get_clock().now().to_msg()
 
