@@ -1,13 +1,23 @@
 pick_mission:
   ros__parameters:
+    target: floor             # floor = 바닥 큐브 위에서 집기, stand = 받침대 위 상자 옆에서 집기
+    # ---- stand 모드 ----
+    side_z: 0.46              # 접근할 때 수평 손 높이 = 받침대 0.40 + 상자 중심 0.05 + 0.01
+    side_look_x: 0.34         # 접근할 때 손끝 앞 거리 (q2 관절 한계에서 여유 있게)
+    stand_pick_x: 0.45        # 상자를 이 앞 거리에 두고 집음 (받침대 앞면이 로봇 앞면에서 9.5 cm)
+    side_grasp_above_center: 0.01
+    side_pre_back: 0.08       # 상자 8 cm 앞에서 손을 연 채 대기 → 앞으로 밀어 넣기
+    side_lift: 0.06
+    side_retract: 0.10
+    # ---- 공통 / floor 모드 ----
     pick_x: 0.40              # 큐브를 로봇 앞 이 거리에 두고 집음 [m] (검증 0.30~0.44)
     handoff_x: 0.55           # 몸통 카메라 → 손목 카메라로 넘기는 거리 (몸통 카메라 사각지대 0.47보다 멀게)
     look_z: 0.20              # 손목 카메라로 내려다볼 때 손끝 높이 (검증: x 0.32~0.48 보임, 오차 ≤1 cm)
-    grasp_above_center: 0.01    # 손끝 기준점 = 큐브 중심 + 1 cm (실제 손가락 끝은 바닥 위 약 8 mm)
+    grasp_above_center: 0.01  # 쥘 때 손끝 기준점 = 큐브 중심 + 1 cm → 실제 손가락 끝은 바닥 위 약 8 mm
     pre_grasp_above: 0.08
     lift_z: 0.15
     gripper_open: 0.019       # 그리퍼 최대값이 0.02로 확인돼서 그 안쪽으로
-    gripper_close: -0.008       # 닿는 지점(-0.0023)보다 6 mm 더 안쪽 → 꽉 쥠
+    gripper_close: -0.008     # 5 cm 큐브는 실제 손가락 메쉬 기준 q≈-0.002에서 닿음 → 6 mm 더 안쪽 목표 (힘은 gripper_effort 10 N로 제한)
     grip_effort: 10.0
-    hold_min_position: -0.006   # 쥔 뒤 -0.006보다 열려 있으면 "쥐고 있음" (빈손이면 -0.008까지 닫힘)
+    hold_min_position: -0.006   # 쥔 뒤 손가락이 이보다 열려 있으면 '쥐고 있음' (빈손이면 -0.008까지 닫힘)
     search_rotate: true

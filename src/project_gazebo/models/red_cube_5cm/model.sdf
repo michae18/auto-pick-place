@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 집기용 빨간 큐브: 5 cm, 0.08 kg.
+       1.3배 OM-X 손가락은 실제 메쉬 기준으로 손끝 사이가 약 2.6 cm보다 좁아지지 않아서,
+       3 cm 큐브는 거의 다 닫아야(q≈-0.012) 겨우 닿음 → 5 cm로 키움 (q≈-0.002에서 닿음) -->
+  <model name="red_cube_5cm">
+    <link name="link">
+      <inertial><mass>0.08</mass>
+        <inertia><ixx>3.33e-5</ixx><iyy>3.33e-5</iyy><izz>3.33e-5</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="collision"><geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface></collision>
+      <visual name="visual"><geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+        <material><ambient>0.9 0.05 0.05 1</ambient><diffuse>0.9 0.05 0.05 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>

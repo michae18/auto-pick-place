@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- 상자 받침대: 0.30 x 0.30 x 0.40 m, 움직이지 않음(static)
+     원점 = 바닥면 중심 → 스폰할 때 z = 바닥 높이 -->
+<robot name="pickup_stand" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="sx" value="0.30"/>
+  <xacro:property name="sy" value="0.30"/>
+  <xacro:property name="sz" value="0.40"/>
+  <xacro:property name="m"  value="20.0"/>   <!-- static이라 계산에는 안 쓰이지만 URDF 형식상 넣음 -->
+
+  <link name="stand_link">
+    <inertial>
+      <origin xyz="0 0 ${sz/2}"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(sy*sy+sz*sz)/12}" iyy="${m*(sx*sx+sz*sz)/12}" izz="${m*(sx*sx+sy*sy)/12}"
+               ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 ${sz/2}"/>
+      <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+      <material name="stand_grey"><color rgba="0.45 0.45 0.50 1"/></material>   <!-- 빨강 금지: 인식 노드가 착각함 -->
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${sz/2}"/>
+      <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+    </collision>
+  </link>
+
+  <gazebo>
+    <static>true</static>                    <!-- 로봇이 닿아도 밀리지 않음 -->
+  </gazebo>
+  <gazebo reference="stand_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+</robot>

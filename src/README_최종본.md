@@ -9,9 +9,9 @@ unzip -o ~/Downloads/project_bot_final.zip && git status --short && git diff --s
 
 | 패키지 | 들어 있는 파일 | 상태 |
 |---|---|---|
-| project_description | base/properties/joint/gz_plugin_controller xacro, parts/omx_scaled.xacro(손끝 빨간 표시 제거), parts/camera.gazebo.xacro(gz_frame_id=depth_frame), package.xml | 덮어씀 |
+| project_description | urdf/objects/pickup_stand.xacro, pickup_box.xacro(새 파일), base/properties/joint/gz_plugin_controller xacro, parts/omx_scaled.xacro(손끝 빨간 표시 제거), parts/camera.gazebo.xacro(gz_frame_id=depth_frame), package.xml | 덮어씀 |
 | project_bringup | config/bridge.yaml(카메라 2대), config/arm_controllers.yaml, launch/warehouse_robot.launch.py, package.xml | 덮어씀 |
-| project_gazebo | models/red_cube_3cm, models/pick_pedestal | 추가 |
+| project_gazebo | models/red_cube_5cm(집기용), red_cube_3cm, pick_pedestal | 추가 |
 | project_perception | 큐브 인식 노드 | 새 패키지 |
 | project_manipulation | 접근+집기 미션 노드, 한 번에 실행 launch | 새 패키지 |
 | docs/collision_floor.xml | world에 넣는 보이지 않는 바닥 (이미 넣었으면 생략) | 참고용 |
@@ -26,9 +26,18 @@ sudo apt install ros-jazzy-open-manipulator-description ros-jazzy-gz-ros2-contro
 cd ~/study_model_ws && colcon build --symlink-install && source install/setup.bash
 ```
 
-## 2. 실행 (한 번에)
+## 2-A. 받침대 위 상자 집기 (target:=stand, 기본값)
 ```bash
-ros2 launch project_manipulation pick_demo.launch.py cube_x:=1.2 cube_y:=0.2
+ros2 launch project_manipulation pick_demo.launch.py stand_x:=1.5 stand_y:=0.3
+# 약 12초 뒤
+ros2 service call /mission std_srvs/srv/Trigger
+```
+받침대만 따로 놓기: `ros2 launch project_manipulation spawn_pickup.launch.py stand_x:=1.5 stand_y:=0.3`
+(받침대는 로봇에서 2 m 안쪽에 두기: 손목 카메라가 상자를 찾는 거리)
+
+## 2. 실행 (한 번에, 바닥 큐브: target:=floor)
+```bash
+ros2 launch project_manipulation pick_demo.launch.py target:=floor cube_x:=1.2 cube_y:=0.2
 # 약 10초 뒤, 다른 터미널에서
 source ~/study_model_ws/install/setup.bash
 ros2 topic echo /mission_status          # 진행 상황

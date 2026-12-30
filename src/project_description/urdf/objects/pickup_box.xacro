@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- 집을 물건: 0.05 x 0.05 x 0.10 m, 0.10 kg (밀도 약 400 kg/m^3, 나무 블록 정도)
+     원점 = 바닥면 중심 → 스폰할 때 z = 스탠드 윗면 높이
+     폭 5 cm: 1.3배 OM-X 손가락이 q≈-0.002에서 닿는 크기 (3 cm는 거의 다 닫아야 닿음) -->
+<robot name="pickup_box" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="bx" value="0.05"/>
+  <xacro:property name="by" value="0.05"/>
+  <xacro:property name="bz" value="0.10"/>
+  <xacro:property name="m"  value="0.10"/>
+
+  <link name="box_link">
+    <inertial>
+      <origin xyz="0 0 ${bz/2}"/>
+      <mass value="${m}"/>
+      <!-- 직육면체 관성: I = m(a^2+b^2)/12 -->
+      <inertia ixx="${m*(by*by+bz*bz)/12}" iyy="${m*(bx*bx+bz*bz)/12}" izz="${m*(bx*bx+by*by)/12}"
+               ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 ${bz/2}"/>
+      <geometry><box size="${bx} ${by} ${bz}"/></geometry>
+      <material name="box_red"><color rgba="0.90 0.05 0.05 1"/></material>   <!-- 인식 노드의 HSV 빨강 범위 -->
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${bz/2}"/>
+      <geometry><box size="${bx} ${by} ${bz}"/></geometry>
+    </collision>
+  </link>
+
+  <gazebo reference="box_link">
+    <mu1>1.0</mu1>          <!-- 마찰계수: 손가락 2개 × 10 N × 1.0 = 20 N ≫ 무게 1 N -->
+    <mu2>1.0</mu2>
+    <minDepth>0.001</minDepth>   <!-- 1 mm 이상 파고들어야 밀어냄 → 쥘 때 떨림 줄임 -->
+  </gazebo>
+</robot>
